@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>benzimat</title>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=106856015', 'ym');
+
+        ym(106856015, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/106856015" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <!-- Загрузка API Яндекс.Карт -->
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=b85f7b92-e943-4cee-85fa-ef6f617eecb7&lang=ru_RU" type="text/javascript"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #2d2d2d;
+            color: #333;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            width: 97%;
+            max-width: none;
+            margin: 10px auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        header {
+            width: 100%;
+            height: 70px;
+            background-color: #f0f0f0;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+        
+        .trash-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 24px;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .trash-icon:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .trash-icon::after {
+            content: "Очистить маршрут";
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .trash-icon:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .header-center {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .point-info {
+            background-color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            min-width: 180px;
+            text-align: center;
+            border-left: 3px solid;
+            transition: all 0.3s;
+        }
+        
+        .point-info.start {
+            border-left-color: #4caf50;
+        }
+        
+        .point-info.end {
+            border-left-color: #f44336;
+        }
+        
+        .point-info .label {
+            font-size: 11px;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+        
+        .point-info .coordinates {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .point-info .empty {
+            font-size: 13px;
+            color: #999;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                height: auto;
+                min-height: 70px;
+                flex-wrap: wrap;
+                padding: 10px;
+            }
+            
+            .header-center {
+                order: 3;
+                width: 100%;
+                margin-top: 10px;
+                gap: 10px;
+            }
+            
+            .point-info {
+                min-width: 140px;
+                padding: 6px 10px;
+            }
+            
+            .point-info .label {
+                font-size: 9px;
+            }
+            
+            .point-info .coordinates,
+            .point-info .empty {
+                font-size: 11px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header-center {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .point-info {
+                width: 100%;
+                min-width: auto;
+            }
+        }
+        
+        .theme-switch {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .theme-switch span {
+            color: #555;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .3s;
+            border-radius: 26px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #4ecdc4;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        
+        .slider.dark:before {
+            content: "🌙";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        input:checked + .slider.dark:before {
+            content: "☀️";
+        }
+        
+        .map-container {
+            width: 95%;
+            height: 80vh;
+            margin: 15px auto;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            background-color: #e0e0e0;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            z-index: 1;
+        }
+        
+        .loader-spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 10px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4ecdc4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .distance-overlay {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: all 0.3s;
+            flex-direction: column;
+            padding: 12px 25px;
+        }
+        
+        /* Светлая тема для оверлея */
+        .distance-overlay.light-theme {
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .distance-overlay.light-theme .value {
+            color: #4ecdc4;
+        }
+        
+        .distance-overlay.light-theme .unit {
+            color: #666;
+        }
+        
+        .distance-overlay.light-theme .time-value {
+            color: #ff9800;
+        }
+        
+        .distance-overlay.show {
+            display: flex;
+        }
+        
+        .distance-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        
+        .time-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            font-size: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 6px;
+            margin-top: 4px;
+        }
+        
+        .light-theme .time-row {
+            border-top-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        .time-value {
+            color: #ff9800;
+            font-weight: bold;
+            margin-left: 3px;
+        }
+        
+        .distance-overlay .icon {
+            font-size: 20px;
+            margin-right: 5px;
+        }
+        
+        .distance-overlay .value {
+            color: #4ecdc4;
+            margin-left: 3px;
+        }
+        
+        .distance-overlay .unit {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-left: 3px;
+        }
+
+        /* Темная тема для карты */
+        .dark-theme-map {
+            filter: invert(90%) hue-rotate(180deg);
+        }
+
+        @media (max-width: 480px) {
+            .distance-overlay {
+                font-size: 16px;
+                padding: 10px 15px;
+            }
+            .time-row {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="trash-icon" id="headerTrashIcon">🗑️</div>
+            </div>
+            
+            <div class="header-center">
+                <div class="point-info start" id="startPointInfo">
+                    <div class="label">НАЧАЛЬНАЯ ТОЧКА</div>
+                    <div class="empty" id="startCoordsDisplay">не выбрана</div>
+                </div>
+                <div class="point-info end" id="endPointInfo">
+                    <div class="label">КОНЕЧНАЯ ТОЧКА</div>
+                    <div class="empty" id="endCoordsDisplay">не выбрана</div>
+                </div>
+            </div>
+            
+            <div class="theme-switch">
+                <span>🌙</span>
+                <label class="switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider dark"></span>
+                </label>
+                <span>☀️</span>
+            </div>
+        </header>
+        
+        <div class="map-container">
+            <div class="loader" id="mapLoader">
+                <div class="loader-spinner"></div>
+                <div>Загрузка карты...</div>
+            </div>
+            <div id="map"></div>
+            <div id="distanceOverlay" class="distance-overlay">
+                <div class="distance-row">
+                    <span class="icon">📍</span>
+                    <span>Расстояние:</span>
+                    <span id="overlayDistance" class="value">0</span>
+                    <span class="unit">км</span>
+                </div>
+                <div class="time-row">
+                    <span class="icon">⏱️</span>
+                    <span>Время в пути:</span>
+                    <span id="overlayTime" class="time-value">0</span>
+                    <span class="unit">мин</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    let map;
+    let startPoint = null;
+    let endPoint = null;
+    let route = null;
+    
+    // Средняя скорость для расчета времени (км/ч)
+    const AVERAGE_SPEED = 60; // 60 км/ч
+    
+    function formatTime(minutes) {
+        if (minutes < 60) {
+            return Math.round(minutes);
+        } else {
+            const hours = Math.floor(minutes / 60);
+            const mins = Math.round(minutes % 60);
+            return `${hours} ч ${mins} мин`;
+        }
+    }
+    
+    function updateOverlay(distance, time) {
+        const overlay = document.getElementById('distanceOverlay');
+        const distanceSpan = document.getElementById('overlayDistance');
+        const timeSpan = document.getElementById('overlayTime');
+        
+        if (distance && distance > 0) {
+            distanceSpan.textContent = distance.toFixed(1);
+            timeSpan.textContent = formatTime(time);
+            overlay.classList.add('show');
+        } else {
+            overlay.classList.remove('show');
+        }
+    }
+    
+    function updatePointDisplays() {
+        const startDisplay = document.getElementById('startCoordsDisplay');
+        const endDisplay = document.getElementById('endCoordsDisplay');
+        
+        if (startPoint) {
+            const coords = startPoint.geometry.getCoordinates();
+            startDisplay.className = 'coordinates';
+            startDisplay.textContent = `${coords[0].toFixed(6)}, ${coords[1].toFixed(6)}`;
+        } else {
+            startDisplay.className = 'empty';
+            startDisplay.textContent = 'не выбрана';
+        }
+        
+        if (endPoint) {
+            const coords = endPoint.geometry.getCoordinates();
+            endDisplay.className = 'coordinates';
+            endDisplay.textContent = `${coords[0].toFixed(6)}, ${coords[1].toFixed(6)}`;
+        } else {
+            endDisplay.className = 'empty';
+            endDisplay.textContent = 'не выбрана';
+        }
+    }
+    
+    function initMap() {
+        document.getElementById('mapLoader').style.display = 'none';
+        
+        // Получаем координаты пользователя
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const userCoords = [position.coords.latitude, position.coords.longitude];
+                    createMap(userCoords);
+                },
+                (error) => {
+                    console.log('Геолокация не доступна, используем Москву:', error);
+                    createMap([55.751574, 37.573856]); // Москва по умолчанию
+                }
+            );
+        } else {
+            console.log('Геолокация не поддерживается, используем Москву');
+            createMap([55.751574, 37.573856]); // Москва по умолчанию
+        }
+    }
+    
+    function createMap(center) {
+        map = new ymaps.Map('map', {
+            center: center,
+            zoom: 12,
+            controls: ['zoomControl']
+        });
+        
+        map.events.add('click', function(e) {
+            const coords = e.get('coords');
+            
+            if (!startPoint) {
+                setStartPoint(coords);
+            } else if (!endPoint) {
+                setEndPoint(coords);
+            } else {
+                clearRoute();
+                setStartPoint(coords);
+            }
+        });
+        
+        document.getElementById('headerTrashIcon').addEventListener('click', clearRoute);
+        
+        document.getElementById('themeToggle').addEventListener('change', function(e) {
+            const mapElement = document.getElementById('map');
+            const overlay = document.getElementById('distanceOverlay');
+            
+            if (e.target.checked) {
+                // Темная тема для карты
+                mapElement.style.filter = 'invert(90%) hue-rotate(180deg)';
+                // Светлый оверлей для темной темы
+                overlay.classList.add('light-theme');
+            } else {
+                // Светлая тема для карты
+                mapElement.style.filter = 'none';
+                // Темный оверлей для светлой темы
+                overlay.classList.remove('light-theme');
+            }
+        });
+    }
+    
+    function setStartPoint(coords) {
+        if (startPoint) map.geoObjects.remove(startPoint);
+        startPoint = new ymaps.Placemark(coords, {}, { preset: 'islands#greenIcon' });
+        map.geoObjects.add(startPoint);
+        
+        updatePointDisplays();
+        
+        if (route) {
+            map.geoObjects.remove(route);
+            route = null;
+            updateOverlay(0, 0);
+        }
+    }
+    
+    function setEndPoint(coords) {
+        if (endPoint) map.geoObjects.remove(endPoint);
+        endPoint = new ymaps.Placemark(coords, {}, { preset: 'islands#redIcon' });
+        map.geoObjects.add(endPoint);
+        
+        updatePointDisplays();
+        
+        if (startPoint) {
+            buildRoute();
+        }
+    }
+    
+    function buildRoute() {
+        const startCoords = startPoint.geometry.getCoordinates();
+        const endCoords = endPoint.geometry.getCoordinates();
+        
+        if (route) map.geoObjects.remove(route);
+        
+        // Построение маршрута
+        ymaps.route([startCoords, endCoords], {
+            multiRoute: false,
+            routingMode: 'auto'
+        }).then(function(result) {
+            // Получаем первый маршрут
+            const routeGeoObject = result.getPaths().get(0);
+            
+            if (routeGeoObject) {
+                map.geoObjects.add(routeGeoObject);
+                route = routeGeoObject;
+                
+                const distance = routeGeoObject.getLength() / 1000;
+                const time = (distance / AVERAGE_SPEED) * 60; // время в минутах
+                
+                updateOverlay(distance, time);
+                
+                // Получаем границы маршрута
+                const bounds = routeGeoObject.geometry.getBounds();
+                if (bounds) {
+                    map.setBounds(bounds, { 
+                        checkZoomRange: true, 
+                        zoomMargin: 30 
+                    });
+                } else {
+                    // Если не получилось, масштабируем по точкам
+                    map.setBounds([startCoords, endCoords], {
+                        checkZoomRange: true,
+                        zoomMargin: 30
+                    });
+                }
+            } else {
+                throw new Error('Не удалось получить маршрут');
+            }
+        }).catch(function(error) {
+            console.error('Ошибка построения маршрута:', error);
+            alert('Не удалось построить маршрут для этих точек');
+        });
+    }
+    
+    function clearRoute() {
+        if (startPoint) {
+            map.geoObjects.remove(startPoint);
+            startPoint = null;
+        }
+        if (endPoint) {
+            map.geoObjects.remove(endPoint);
+            endPoint = null;
+        }
+        if (route) {
+            map.geoObjects.remove(route);
+            route = null;
+        }
+        updateOverlay(0, 0);
+        updatePointDisplays();
+    }
+    
+    ymaps.ready(initMap);
+    </script>
+</body>
+</html>
