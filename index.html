@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Benzimat">
+    <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
     <title>benzimat</title>
     <!-- Yandex.Metrika counter -->
     <script type="text/javascript">
@@ -1312,6 +1317,56 @@
     }
     
     ymaps.ready(initMap);
+
+    // Регистрация Service Worker для PWA
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('✅ PWA ServiceWorker готов', reg.scope))
+                .catch(err => console.log('❌ Ошибка ServiceWorker:', err));
+        });
+    }
+    
+    </script>
+    <script>
+        // Регистрация Service Worker с отладкой
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                    .then(function(registration) {
+                        console.log('✅ PWA ServiceWorker зарегистрирован:', registration.scope);
+                        
+                        // Проверяем обновления
+                        registration.addEventListener('updatefound', function() {
+                            console.log('🔄 Найдено обновление ServiceWorker');
+                        });
+                    })
+                    .catch(function(error) {
+                        console.log('❌ Ошибка регистрации ServiceWorker:', error);
+                    });
+
+                // Проверяем статус
+                navigator.serviceWorker.ready.then(function(registration) {
+                    console.log('⚡ ServiceWorker готов');
+                });
+            });
+
+            // Проверяем поддержку PWA
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                console.log('📱 Приложение запущено в режиме PWA');
+            }
+        } else {
+            console.log('❌ Браузер не поддерживает ServiceWorker');
+        }
+
+        // Принудительное обновление ServiceWorker (для разработки)
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function() {
+            if (!refreshing) {
+                refreshing = true;
+                window.location.reload();
+            }
+        });
     </script>
 </body>
 </html>
