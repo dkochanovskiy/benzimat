@@ -21,7 +21,7 @@
     <script src="https://api-maps.yandex.ru/2.1/?apikey=b85f7b92-e943-4cee-85fa-ef6f617eecb7&lang=ru_RU" type="text/javascript"></script>
     <!-- PWA manifest -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Benzimat">
     <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
@@ -59,7 +59,6 @@
 
         header {
             width: 100%;
-            height: auto;
             min-height: 48px;
             background-color: #f0f0f0;
             display: flex;
@@ -67,7 +66,6 @@
             align-items: center;
             padding: 4px 16px;
             flex-shrink: 0;
-            position: relative;
         }
 
         .header-left {
@@ -132,7 +130,6 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            cursor: pointer;
         }
 
         .point-info.start {
@@ -145,6 +142,7 @@
 
         .point-info .content {
             flex: 1;
+            cursor: pointer;
         }
 
         .point-info .label {
@@ -262,7 +260,7 @@
 
         .map-container {
             width: 96%;
-            flex: 1 1 auto;
+            flex: 1;
             min-height: 0;
             margin: 8px auto;
             border-radius: 8px;
@@ -449,7 +447,6 @@
 
         footer {
             width: 100%;
-            height: auto;
             min-height: 52px;
             background-color: #f0f0f0;
             display: flex;
@@ -642,7 +639,7 @@
             }
             
             .trash-icon {
-                font-size: 22px;
+                font-size: 20px;
                 padding: 4px;
             }
             
@@ -650,23 +647,18 @@
                 display: none;
             }
             
-            .theme-switch {
-                position: static;
-                transform: none;
-            }
-            
             .theme-switch span {
-                font-size: 11px;
+                font-size: 10px;
             }
             
             .switch {
-                width: 44px;
-                height: 24px;
+                width: 40px;
+                height: 20px;
             }
             
             .slider:before {
-                height: 18px;
-                width: 18px;
+                height: 14px;
+                width: 14px;
             }
             
             input:checked + .slider:before {
@@ -678,8 +670,7 @@
             }
             
             .point-info {
-                padding: 3px 8px;
-                gap: 4px;
+                padding: 2px 8px;
             }
             
             .point-info .label {
@@ -693,7 +684,9 @@
             
             .point-delete {
                 font-size: 12px;
-                padding: 2px 4px;
+                padding: 2px 5px;
+                opacity: 1 !important;
+                pointer-events: auto !important;
             }
             
             .map-container {
@@ -702,119 +695,14 @@
             }
             
             .distance-overlay {
-                min-width: 200px;
+                min-width: 180px;
                 padding: 6px 12px;
-                font-size: 13px;
-                bottom: 8px;
-            }
-            
-            .route-distance {
-                font-size: 13px;
-            }
-            
-            .route-label {
-                font-size: 8px;
-            }
-            
-            .route-unit {
-                font-size: 8px;
-            }
-            
-            .time-row {
                 font-size: 12px;
-            }
-            
-            .time-value {
-                font-size: 12px;
-            }
-            
-            footer {
-                min-height: 48px;
-                padding: 3px 8px;
-            }
-            
-            .footer-content {
-                gap: 8px;
-            }
-            
-            .fuel-selector select, .azs-selector select {
-                padding: 4px 10px;
-                font-size: 12px;
-                min-width: 80px;
-                border-width: 1px;
-            }
-            
-            .cost-info {
-                padding: 3px 10px;
-                gap: 8px;
-            }
-            
-            .cost-label {
-                font-size: 10px;
-            }
-            
-            .cost-value {
-                font-size: 12px;
-            }
-            
-            .cost-unit {
-                font-size: 9px;
-            }
-
-            .point-info .content {
-                padding: 2px 0;
-                cursor: pointer;
-                -webkit-tap-highlight-color: transparent;
-            }
-            
-            .point-info .content:active {
-                background-color: #f0f0f0;
-                border-radius: 16px;
-            }
-            
-            .point-delete {
-                opacity: 1 !important; /* Всегда видна на мобильных */
-                pointer-events: auto !important;
-                padding: 4px 8px;
-                font-size: 14px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            header {
-                min-height: 42px;
-                padding: 2px 8px;
-            }
-            
-            .trash-icon {
-                font-size: 20px;
-            }
-            
-            .header-center {
-                gap: 4px;
-            }
-            
-            .point-info {
-                padding: 2px 6px;
-            }
-            
-            .point-info .label {
-                font-size: 7px;
-            }
-            
-            .point-info .coordinates,
-            .point-info .empty {
-                font-size: 8px;
-            }
-            
-            .point-delete {
-                font-size: 11px;
-                padding: 1px 3px;
             }
             
             footer {
                 min-height: 44px;
-                padding: 2px 6px;
+                padding: 2px 8px;
             }
             
             .footer-content {
@@ -822,9 +710,15 @@
             }
             
             .fuel-selector select, .azs-selector select {
-                padding: 3px 8px;
+                padding: 3px 14px 3px 6px;
                 font-size: 11px;
                 min-width: 70px;
+                border-width: 1px;
+            }
+            
+            .azs-selector select {
+                min-width: 60px;
+                max-width: 70px;
             }
             
             .cost-info {
@@ -845,57 +739,18 @@
             }
         }
 
-        @media (max-width: 360px) {
-            header {
-                min-height: 40px;
-                padding: 2px 5px;
-            }
-            
-            .trash-icon {
-                font-size: 18px;
-            }
-            
+        @media (max-width: 480px) {
             .point-info {
-                padding: 2px 5px;
-            }
-            
-            .footer-content {
-                gap: 4px;
+                padding: 2px 6px;
             }
             
             .fuel-selector select, .azs-selector select {
-                padding: 2px 6px;
-                font-size: 10px;
                 min-width: 60px;
-            }
-            
-            .cost-info {
-                padding: 2px 6px;
-                gap: 4px;
-            }
-            
-            .cost-label {
-                font-size: 8px;
-            }
-            
-            .cost-value {
                 font-size: 10px;
             }
             
-            .cost-unit {
-                font-size: 7px;
-            }
-        }
-
-        @media (max-width: 320px) {
-            .footer-content {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-            
-            .fuel-selector select, .azs-selector select {
-                min-width: 120px;
-                width: 100%;
+            .azs-selector select {
+                min-width: 50px;
             }
         }
 
@@ -1021,56 +876,6 @@
                     </div>
                 </div>
             </div>
-
-            <script>
-                // Автоматическое обновление Service Worker
-                if ('serviceWorker' in navigator) {
-                    navigator.serviceWorker.register('/sw.js', { scope: '/' })
-                        .then(registration => {
-                            console.log('✅ PWA ServiceWorker зарегистрирован');
-                            
-                            // Периодическая проверка обновлений (каждый час)
-                            setInterval(() => {
-                                registration.update();
-                                console.log('🔄 Проверка обновлений...');
-                            }, 60 * 60 * 1000); // 1 час
-                            
-                            // Проверка при возвращении на вкладку
-                            document.addEventListener('visibilitychange', () => {
-                                if (document.visibilityState === 'visible') {
-                                    registration.update();
-                                }
-                            });
-                            
-                            // Автоматическое обновление при новой версии
-                            registration.addEventListener('updatefound', () => {
-                                const newWorker = registration.installing;
-                                
-                                newWorker.addEventListener('statechange', () => {
-                                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                        // Новая версия готова, обновляем без вопросов
-                                        newWorker.postMessage('skipWaiting');
-                                    }
-                                });
-                            });
-                        })
-                        .catch(error => {
-                            console.log('❌ Ошибка ServiceWorker:', error);
-                        });
-
-                    // Принудительная активация новой версии
-                    navigator.serviceWorker.addEventListener('controllerchange', () => {
-                        window.location.reload();
-                    });
-                }
-
-                // Слушаем сообщения от Service Worker
-                navigator.serviceWorker.addEventListener('message', event => {
-                    if (event.data === 'reload') {
-                        window.location.reload();
-                    }
-                });
-            </script>
         </footer>
     </div>
 
@@ -1156,7 +961,6 @@
             document.getElementById('endCoordsDisplay').textContent = '—';
         }
         
-        // Удаляем маршрут если есть
         if (route) {
             map.geoObjects.remove(route);
             route = null;
@@ -1165,13 +969,12 @@
         updateOverlay(0, 0, 0, 0);
         updateDeleteButtons();
         
-        // Если обе точки есть, строим маршрут
         if (startPoint && endPoint) {
             buildRoute();
         }
     }
     
-    // Открытие модального окна для редактирования
+    // Открытие модального окна
     function editPoint(pointType) {
         currentEditingPoint = pointType;
         const modal = document.getElementById('editModal');
@@ -1182,13 +985,12 @@
         modal.classList.add('show');
     }
     
-    // Закрытие модального окна
     function closeModal() {
         document.getElementById('editModal').classList.remove('show');
         currentEditingPoint = null;
     }
     
-    // Поиск места по названию через Nominatim (OpenStreetMap)
+    // Поиск места через Nominatim
     async function searchPlace() {
         const placeName = document.getElementById('placeName').value.trim();
         if (!placeName) {
@@ -1196,25 +998,17 @@
             return;
         }
         
-        // Показываем индикатор загрузки
         const searchBtn = document.querySelector('.modal .search');
         const originalText = searchBtn.textContent;
         searchBtn.textContent = '🔍 Поиск...';
         searchBtn.disabled = true;
         
         try {
-            // Используем Nominatim (бесплатно, без ключа)
             const response = await fetch(
                 `https://nominatim.openstreetmap.org/search?` +
                 `q=${encodeURIComponent(placeName)}&` +
-                `format=json&` +
-                `limit=1&` +
-                `accept-language=ru`
+                `format=json&limit=1&accept-language=ru`
             );
-            
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
             
             const data = await response.json();
             
@@ -1223,17 +1017,11 @@
                 const lat = parseFloat(place.lat);
                 const lon = parseFloat(place.lon);
                 
-                if (!isNaN(lat) && !isNaN(lon)) {
-                    const formattedCoords = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-                    const displayName = place.display_name.split(',')[0]; // Берем только первую часть
-                    
-                    document.getElementById('coordinates').value = formattedCoords;
-                    
-                    // Показываем успех
-                    alert(`✅ Найдено: ${displayName}\nКоординаты: ${formattedCoords}`);
-                } else {
-                    throw new Error('Неверные координаты');
-                }
+                const formattedCoords = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+                const displayName = place.display_name.split(',')[0];
+                
+                document.getElementById('coordinates').value = formattedCoords;
+                alert(`✅ Найдено: ${displayName}\nКоординаты: ${formattedCoords}`);
             } else {
                 alert('❌ Место не найдено. Попробуйте ввести координаты вручную.');
             }
@@ -1241,13 +1029,11 @@
             console.error('Ошибка поиска:', error);
             alert('❌ Ошибка при поиске. Попробуйте позже или введите координаты вручную.');
         } finally {
-            // Восстанавливаем кнопку
             searchBtn.textContent = originalText;
             searchBtn.disabled = false;
         }
     }
     
-    // Сохранение точки из модального окна
     function savePoint() {
         const coordsInput = document.getElementById('coordinates').value.trim();
         if (!coordsInput) {
@@ -1257,18 +1043,16 @@
         
         try {
             let coords;
-            // Пробуем разные форматы
             if (coordsInput.includes(',')) {
                 coords = coordsInput.split(',').map(s => parseFloat(s.trim()));
             } else {
                 coords = coordsInput.split(' ').map(s => parseFloat(s.trim()));
             }
             
-            // Проверяем валидность
             if (coords.length === 2 && 
                 !isNaN(coords[0]) && !isNaN(coords[1]) &&
-                coords[0] >= -90 && coords[0] <= 90 && // широта
-                coords[1] >= -180 && coords[1] <= 180) { // долгота
+                coords[0] >= -90 && coords[0] <= 90 &&
+                coords[1] >= -180 && coords[1] <= 180) {
                 
                 if (currentEditingPoint === 'start') {
                     setStartPoint(coords);
@@ -1693,57 +1477,34 @@
     
     ymaps.ready(initMap);
 
-    // Service Worker регистрация
+    // Автоматическое обновление PWA
     if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function() {
-            navigator.serviceWorker.register('/sw.js', { scope: '/' })
-                .then(function(registration) {
-                    console.log('✅ PWA ServiceWorker зарегистрирован:', registration.scope);
-                    
-                    registration.addEventListener('updatefound', function() {
-                        console.log('🔄 Найдено обновление ServiceWorker');
-                    });
-                })
-                .catch(function(error) {
-                    console.log('❌ Ошибка регистрации ServiceWorker:', error);
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+            .then(registration => {
+                console.log('✅ PWA ServiceWorker зарегистрирован');
+                
+                setInterval(() => registration.update(), 60 * 60 * 1000);
+                
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') registration.update();
                 });
+                
+                registration.addEventListener('updatefound', () => {
+                    const newWorker = registration.installing;
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            newWorker.postMessage('skipWaiting');
+                        }
+                    });
+                });
+            })
+            .catch(error => console.log('❌ Ошибка ServiceWorker:', error));
 
-            navigator.serviceWorker.ready.then(function(registration) {
-                console.log('⚡ ServiceWorker готов');
-            });
+        navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload());
+        navigator.serviceWorker.addEventListener('message', event => {
+            if (event.data === 'reload') window.location.reload();
         });
-
-        if (window.matchMedia('(display-mode: standalone)').matches) {
-            console.log('📱 Приложение запущено в режиме PWA');
-        }
     }
-
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function() {
-        if (!refreshing) {
-            refreshing = true;
-            window.location.reload();
-        }
-    });
-    </script>
-    <script>
-        // Принудительное обновление Service Worker
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.ready.then(registration => {
-                registration.update();
-            });
-            
-            // Показываем уведомление о новой версии
-            let refreshing = false;
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (!refreshing) {
-                    refreshing = true;
-                    if (confirm('🔄 Доступна новая версия приложения! Обновить?')) {
-                        window.location.reload();
-                    }
-                }
-            });
-        }
     </script>
 </body>
 </html>
