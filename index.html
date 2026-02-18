@@ -1021,19 +1021,55 @@
                     </div>
                 </div>
             </div>
-            <button onclick="checkForUpdates()" style="font-size: 12px; padding: 2px 8px; border-radius: 12px; border: none; background: #4ecdc4; color: white;">
-                🔄 Проверить обновления
-            </button>
 
             <script>
-                function checkForUpdates() {
-                    if ('serviceWorker' in navigator) {
-                        navigator.serviceWorker.ready.then(registration => {
-                            registration.update();
-                            alert('⏳ Проверка обновлений... Если есть новая версия, она загрузится и предложит перезагрузиться.');
+                // Автоматическое обновление Service Worker
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                        .then(registration => {
+                            console.log('✅ PWA ServiceWorker зарегистрирован');
+                            
+                            // Периодическая проверка обновлений (каждый час)
+                            setInterval(() => {
+                                registration.update();
+                                console.log('🔄 Проверка обновлений...');
+                            }, 60 * 60 * 1000); // 1 час
+                            
+                            // Проверка при возвращении на вкладку
+                            document.addEventListener('visibilitychange', () => {
+                                if (document.visibilityState === 'visible') {
+                                    registration.update();
+                                }
+                            });
+                            
+                            // Автоматическое обновление при новой версии
+                            registration.addEventListener('updatefound', () => {
+                                const newWorker = registration.installing;
+                                
+                                newWorker.addEventListener('statechange', () => {
+                                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                        // Новая версия готова, обновляем без вопросов
+                                        newWorker.postMessage('skipWaiting');
+                                    }
+                                });
+                            });
+                        })
+                        .catch(error => {
+                            console.log('❌ Ошибка ServiceWorker:', error);
                         });
-                    }
+
+                    // Принудительная активация новой версии
+                    navigator.serviceWorker.addEventListener('controllerchange', () => {
+                        window.location.reload();
+                    });
                 }
+
+                // Слушаем сообщения от Service Worker
+                navigator.serviceWorker.addEventListener('message', event => {
+                    if (event.data === 'reload') {
+                        window.location.reload();
+                    }
+                });
             </script>
         </footer>
     </div>
